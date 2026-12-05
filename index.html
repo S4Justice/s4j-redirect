@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>S4Justice has a new home</title>
+<noscript><meta http-equiv="refresh" content="10;url=https://s4j.org.ng"></noscript>
+<style>
+  :root {
+    --bg: #f2f5f4;
+    --ink: #13242b;
+    --muted: #51656d;
+    --accent: #0b6a5f;
+    --accent-ink: #ffffff;
+    --track: #d3dedb;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1a1f;
+      --ink: #e8f0ee;
+      --muted: #9db0b0;
+      --accent: #48c2b0;
+      --accent-ink: #06201c;
+      --track: #243840;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+  }
+  main { width: 100%; max-width: 34rem; }
+  .logo { display: block; height: 72px; width: auto; margin: 0 0 24px; }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 7vw, 3rem);
+    line-height: 1.1;
+    margin: 0 0 16px;
+  }
+  p { font-size: 1.0625rem; line-height: 1.55; color: var(--muted); margin: 0 0 12px; }
+  .address {
+    display: inline-block;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 8px 0 28px;
+  }
+  .count {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(4rem, 18vw, 6.5rem);
+    line-height: 1;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+    margin: 0 0 8px;
+  }
+  .bar { height: 4px; background: var(--track); border-radius: 2px; overflow: hidden; margin: 0 0 28px; }
+  .bar span { display: block; height: 100%; width: 100%; background: var(--accent); transform-origin: left; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  a.go {
+    background: var(--accent);
+    color: var(--accent-ink);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 12px 22px;
+    border-radius: 6px;
+  }
+  button.stay {
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 12px 4px;
+  }
+  a.go:focus-visible, button.stay:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <picture>
+    <source srcset="logo-light.png" media="(prefers-color-scheme: dark)">
+    <img class="logo" src="logo-dark.png" alt="S4Justice logo">
+  </picture>
+  <h1>S4J has a new home</h1>
+  <p>We’ve moved to a new web address. Please update your bookmarks and links.</p>
+  <a class="address" id="addr" href="https://s4j.org.ng">s4j.org.ng</a>
+
+  <div class="count" id="count" aria-hidden="true">8</div>
+  <div class="bar" aria-hidden="true"><span id="fill"></span></div>
+  <p id="status" aria-live="polite">Taking you there in 8 seconds.</p>
+
+  <div class="actions">
+    <a class="go" id="go" href="https://s4j.org.ng">Go to the new site</a>
+    <button class="stay" id="stay" type="button">Stay on this page</button>
+  </div>
+</main>
+
+<script>
+  var NEW_ORIGIN = "https://s4j.org.ng";
+  var SECONDS = 8;
+
+  // Keep deep links working (e.g. shared report links): same path, new domain.
+  var path = location.pathname === "/index.html" ? "/" : location.pathname;
+  var target = NEW_ORIGIN + path + location.search + location.hash;
+  document.getElementById("go").href = target;
+  document.getElementById("addr").href = target;
+
+  var left = SECONDS;
+  var count = document.getElementById("count");
+  var fill = document.getElementById("fill");
+  var status = document.getElementById("status");
+  var timer;
+
+  function render() {
+    count.textContent = left;
+    fill.style.transform = "scaleX(" + (left / SECONDS) + ")";
+    status.textContent = "Taking you there in " + left + (left === 1 ? " second." : " seconds.");
+  }
+
+  function tick() {
+    left -= 1;
+    if (left <= 0) {
+      clearInterval(timer);
+      location.replace(target);
+      return;
+    }
+    render();
+  }
+
+  document.getElementById("stay").addEventListener("click", function () {
+    clearInterval(timer);
+    count.textContent = "–";
+    fill.style.transform = "scaleX(0)";
+    status.textContent = "Redirect stopped. Use the button when you’re ready.";
+    this.hidden = true;
+  });
+
+  render();
+  timer = setInterval(tick, 1000);
+</script>
+</body>
+</html>
